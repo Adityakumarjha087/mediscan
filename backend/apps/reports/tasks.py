@@ -4,6 +4,7 @@ import datetime
 
 from celery import shared_task
 from celery.signals import worker_ready
+from django.conf import settings
 from django.utils import timezone
 
 from apps.core.logging import get_logger
@@ -12,7 +13,6 @@ from apps.reports.models import LabReport
 logger = get_logger("mediscan.tasks")
 
 
-STALE_AFTER = datetime.timedelta(minutes=10)
 MAX_ATTEMPTS = 3
 
 
@@ -48,7 +48,7 @@ def generate_insights_task(report_id: str, language: str) -> str:
 @shared_task
 def requeue_stale_reports() -> dict[str, int]:
     """Recover jobs lost to a worker crash/restart: requeue or fail them, never leave them stuck."""
-    cutoff = timezone.now() - STALE_AFTER
+    cutoff = timezone.now() - datetime.timedelta(minutes=settings.REPORT_STALE_MINUTES)
     stale = LabReport.objects.filter(
         status__in=[LabReport.Status.PENDING, LabReport.Status.PROCESSING], updated_at__lt=cutoff
     )

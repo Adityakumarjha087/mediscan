@@ -25,6 +25,7 @@ x-backend-env: &backend-env
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
   MEDIA_ROOT: /data/media
   LOG_JSON: "true"
+  REPORT_STALE_MINUTES: ${REPORT_STALE_MINUTES:-10}
 
 services:
   db:

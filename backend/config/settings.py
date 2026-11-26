@@ -243,6 +243,10 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
+# Unacked jobs of a crashed worker are redelivered by Redis after this timeout; the
+# stale-job reaper (every 5 min, threshold REPORT_STALE_MINUTES) is the second safety net.
+CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 900}
+REPORT_STALE_MINUTES = int(env("REPORT_STALE_MINUTES", "10"))
 CELERY_BEAT_SCHEDULE = {
     "requeue-stale-reports": {
         "task": "apps.reports.tasks.requeue_stale_reports",
