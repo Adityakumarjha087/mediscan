@@ -38,7 +38,11 @@ jobs:
       - run: uv run mypy .
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run pytest --cov --cov-report=term --cov-fail-under=80
-      - run: uv run python manage.py evaluate_extraction --reports 30
+      - name: Extraction benchmark (needs schema + reference data)
+        run: |
+          uv run python manage.py migrate --noinput
+          uv run python manage.py load_reference_data
+          uv run python manage.py evaluate_extraction --reports 30
 
   frontend:
     runs-on: ubuntu-latest
