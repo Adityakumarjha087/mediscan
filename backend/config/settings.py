@@ -30,6 +30,7 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in env(name, default).split(",") if item.strip()]
 
 
+APP_ENV = env("DJANGO_ENV", "development").lower()  # development | production
 DEBUG = env_bool("DJANGO_DEBUG", False)
 SECRET_KEY = env("DJANGO_SECRET_KEY", "dev-insecure-secret-key-change-me-0123456789abcdef")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend,testserver")
@@ -241,10 +242,17 @@ CELERY_TASK_EAGER_PROPAGATES = True
 CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_BEAT_SCHEDULE = {
+    "requeue-stale-reports": {
+        "task": "apps.reports.tasks.requeue_stale_reports",
+        "schedule": 300.0,
+    },
+}
 
 # --- Security / privacy -------------------------------------------------------
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY")  # Fernet key(s), comma-separated for rotation
-SECURE_SSL = env_bool("DJANGO_SECURE_SSL", False)
+SECURE_SSL = env_bool("DJANGO_SECURE_SSL", APP_ENV == "production")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"

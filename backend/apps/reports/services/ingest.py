@@ -21,6 +21,7 @@ JPEG = "image/jpeg"
 ALLOWED_TYPES = (PDF, PNG, JPEG)
 MIN_TEXT_CHARS = 40
 MAX_PAGES = 10
+OCR_TIMEOUT_SECONDS = 60
 
 
 @dataclass
@@ -65,7 +66,12 @@ def _ocr_image(image: Image.Image) -> str:
     if gray.width < 1600:
         scale = 1600 / gray.width
         gray = gray.resize((int(gray.width * scale), int(gray.height * scale)))
-    return str(pytesseract.image_to_string(gray, config="--psm 6"))
+    try:
+        return str(pytesseract.image_to_string(gray, config="--psm 6", timeout=OCR_TIMEOUT_SECONDS))
+    except RuntimeError as exc:  # pytesseract raises RuntimeError on timeout
+        raise ExtractionError("OCR timed out; try a smaller or clearer image.") from exc
+    except pytesseract.TesseractError as exc:
+        raise ExtractionError("OCR failed to read the image.") from exc
 
 
 def _png_bytes(image: Image.Image) -> bytes:

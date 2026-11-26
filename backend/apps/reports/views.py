@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import QuerySet
 from django.http import HttpResponse
 from django.utils import timezone
@@ -28,7 +28,7 @@ from apps.reports.models import LabReport, ShareLink
 from apps.reports.services.export import build_report_pdf
 from apps.reports.services.ingest import sniff_content_type
 from apps.reports.services.insights import ensure_insights
-from apps.reports.storage import save_blob
+from apps.reports.storage import delete_blob, save_blob
 from apps.reports.tasks import process_report_task
 
 
@@ -84,27 +84,38 @@ class LabReportViewSet(
             raise ValidationError({"file": ["Only PDF, PNG or JPEG files are supported."]})
         profile = serializer.validated_data["profile"]
         digest = hashlib.sha256(data).hexdigest()
-        existing = LabReport.objects.filter(profile=profile, file_sha256=digest).first()
-        if existing is not None:
+
+        def duplicate(existing_id: object) -> Response:
             return Response(
                 {
                     "error": {
                         "code": "duplicate",
                         "message": "This file was already uploaded.",
-                        "report_id": str(existing.pk),
+                        "report_id": str(existing_id),
                     }
                 },
                 status=status.HTTP_409_CONFLICT,
             )
-        report = LabReport.objects.create(
-            profile=profile,
-            uploaded_by=current_user(request),
-            original_filename=(upload.name or "report")[:200],
-            content_type=content_type,
-            file_path=save_blob(data),
-            file_sha256=digest,
-            report_date=serializer.validated_data.get("report_date"),
-        )
+
+        existing = LabReport.objects.filter(profile=profile, file_sha256=digest).first()
+        if existing is not None:
+            return duplicate(existing.pk)
+        blob = save_blob(data)
+        try:
+            with transaction.atomic():
+                report = LabReport.objects.create(
+                    profile=profile,
+                    uploaded_by=current_user(request),
+                    original_filename=(upload.name or "report")[:200],
+                    content_type=content_type,
+                    file_path=blob,
+                    file_sha256=digest,
+                    report_date=serializer.validated_data.get("report_date"),
+                )
+        except IntegrityError:  # lost a race with a concurrent identical upload
+            delete_blob(blob)
+            winner = LabReport.objects.get(profile=profile, file_sha256=digest)
+            return duplicate(winner.pk)
         audit(
             AuditLog.Action.REPORT_UPLOAD,
             request=request._request,

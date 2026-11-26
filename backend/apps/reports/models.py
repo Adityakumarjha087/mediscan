@@ -37,11 +37,21 @@ class LabReport(models.Model):
     llm_provider = models.CharField(max_length=32, blank=True)
     raw_text = EncryptedTextField(blank=True)
     processing_ms = models.PositiveIntegerField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-report_date", "-created_at"]
+        constraints = [
+            # Also guards against duplicate concurrent uploads (race-free, DB enforced).
+            models.UniqueConstraint(
+                fields=["profile", "file_sha256"],
+                condition=~models.Q(file_sha256=""),
+                name="uniq_report_file_per_profile",
+            ),
+        ]
+        indexes = [models.Index(fields=["status", "updated_at"])]
 
     def __str__(self) -> str:
         return f"Report {self.pk} ({self.status})"

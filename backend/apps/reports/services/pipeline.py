@@ -10,6 +10,7 @@ from django.db import transaction
 from apps.ai.providers import get_provider
 from apps.ai.providers.base import BaseLLMProvider
 from apps.ai.providers.fake import FakeProvider
+from apps.ai.safety import find_violations
 from apps.ai.types import ExtractedTest, ExtractionError, ExtractionResult, LLMError
 from apps.core.logging import get_logger
 from apps.medical.normalize import (
@@ -51,6 +52,8 @@ def normalize_test(test: ExtractedTest, index: BiomarkerIndex, sex: str) -> Norm
     if biomarker is None:
         if not (unit and has_report_range):
             return None  # most likely a header/noise row
+        if find_violations(test.name) or len(test.name) > 60:
+            return None  # injected/unsafe text masquerading as a test name
         flag = classify(test.value, test.ref_low, test.ref_high)
         return NormalizedResult(
             raw_name=test.name,
@@ -159,7 +162,8 @@ def process_report(report: LabReport, provider: BaseLLMProvider | None = None) -
     start = time.perf_counter()
     report.status = LabReport.Status.PROCESSING
     report.error = ""
-    report.save(update_fields=["status", "error", "updated_at"])
+    report.attempts += 1
+    report.save(update_fields=["status", "error", "attempts", "updated_at"])
     try:
         data = load_blob(report.file_path)
         extraction, method, used = extract(data, report.content_type, provider)
@@ -168,9 +172,14 @@ def process_report(report: LabReport, provider: BaseLLMProvider | None = None) -
             raise ExtractionError(
                 "No lab values were recognised. Try a clearer scan or a PDF with selectable text."
             )
-    except ExtractionError as exc:
+    except Exception as exc:  # never leave a report stuck in "processing"
+        if isinstance(exc, ExtractionError):
+            message = str(exc)
+        else:
+            logger.exception("report_pipeline_crashed", report_id=str(report.pk))
+            message = "Processing failed unexpectedly. Please try again."
         report.status = LabReport.Status.FAILED
-        report.error = str(exc)[:500]
+        report.error = message[:500]
         report.processing_ms = int((time.perf_counter() - start) * 1000)
         report.save(update_fields=["status", "error", "processing_ms", "updated_at"])
         logger.info("report_failed", report_id=str(report.pk), error=report.error)

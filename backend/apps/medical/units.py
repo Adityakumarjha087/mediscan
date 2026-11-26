@@ -77,6 +77,8 @@ def normalize_unit(raw: str | None) -> str:
     lowered = unit.lower()
     # Normalise any micro prefix after "/" or at start: uL, μL, mcL -> µl
     lowered = re.sub(r"(^|/)(?:u|μ|µ|mc)(?=[a-z])", lambda m: f"{m.group(1)}µ", lowered)
+    # Common OCR confusion: lowercase "l" read instead of capital "I" in IU units.
+    lowered = re.sub(r"(^|m|µ)lu/", lambda m: f"{m.group(1)}iu/", lowered)
     if lowered in _SYNONYMS:
         return _SYNONYMS[lowered]
     # tolerate missing caret: 10 3/ul -> 10^3/µl

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 import uuid
 from collections.abc import Callable
@@ -12,6 +13,13 @@ from django.http import HttpRequest, HttpResponse
 from apps.core.logging import get_logger
 
 logger = get_logger("mediscan.request")
+
+# Secrets that can appear in URLs: share tokens and email-verification keys.
+_SECRET_PATHS = re.compile(r"(/api/public/shares/|/verify-email/)[^/]+")
+
+
+def redact_path(path: str) -> str:
+    return _SECRET_PATHS.sub(r"\1[redacted]", path)
 
 
 class RequestContextMiddleware:
@@ -31,7 +39,7 @@ class RequestContextMiddleware:
             logger.info(
                 "http_request",
                 method=request.method,
-                path=request.path,
+                path=redact_path(request.path),
                 status=response.status_code,
                 duration_ms=duration_ms,
             )

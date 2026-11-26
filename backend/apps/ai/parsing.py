@@ -126,8 +126,20 @@ def _range_start(text: str) -> int:
     return min(starts) if starts else len(text)
 
 
+_FUSED_FLAG = re.compile(r"^([<>≤≥]?\d+(?:\.\d+)?)([HL])$")
+
+
+def _split_fused_flags(tokens: list[str]) -> list[str]:
+    """OCR often glues the H/L flag to the value ("11.2L")."""
+    out: list[str] = []
+    for tok in tokens:
+        match = _FUSED_FLAG.match(tok)
+        out.extend(match.groups() if match else (tok,))
+    return out
+
+
 def parse_line(line: str) -> ExtractedTest | None:
-    tokens = line.replace("\t", " ").split()
+    tokens = _split_fused_flags(line.replace("\t", " ").split())
     if len(tokens) < 2:
         return None
     value_idx = next((i for i, tok in enumerate(tokens) if i > 0 and _VALUE.match(tok)), None)

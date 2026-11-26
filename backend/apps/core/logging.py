@@ -4,9 +4,26 @@ from __future__ import annotations
 
 import logging
 import logging.config
+import re
 import sys
+from collections.abc import MutableMapping
+from typing import Any
 
 import structlog
+
+_SECRET_URL = re.compile(r"(/api/public/shares/|/verify-email/)[^/\s\"']+")
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+
+
+def redact_secrets(
+    _: Any, __: str, event_dict: MutableMapping[str, Any]
+) -> MutableMapping[str, Any]:
+    """Scrub share tokens, verification keys and email addresses from every log line."""
+    for key, value in list(event_dict.items()):
+        if isinstance(value, str):
+            value = _SECRET_URL.sub(r"\1[redacted]", value)
+            event_dict[key] = _EMAIL.sub("[email]", value)
+    return event_dict
 
 
 def configure_logging(level: str = "INFO", json: bool = True) -> None:
@@ -16,6 +33,7 @@ def configure_logging(level: str = "INFO", json: bool = True) -> None:
         structlog.stdlib.add_logger_name,
         structlog.processors.TimeStamper(fmt="iso", utc=True),
         structlog.processors.StackInfoRenderer(),
+        redact_secrets,
     ]
     renderer: structlog.types.Processor = (
         structlog.processors.JSONRenderer() if json else structlog.dev.ConsoleRenderer(colors=False)
