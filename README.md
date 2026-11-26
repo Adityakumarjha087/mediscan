@@ -86,7 +86,32 @@ sequenceDiagram
 
 ## Screenshots
 
-_Placeholder — add screenshots of the dashboard, report explanation, trends and share pages here._
+All screenshots use the bundled synthetic demo data; regenerate them with `node scripts/screenshots.mjs`.
+
+![Report results](docs/screenshots/report-results.png)
+*Report view: every test is flagged low/normal/high and explained in plain language with cited sources.*
+
+![Questions for your doctor](docs/screenshots/doctor-questions.png)
+*Neutral "questions for your doctor", generated from the results outside the reference range.*
+
+![Hindi explanation](docs/screenshots/report-hindi.png)
+*The same report with explanations in Hindi (Spanish is also available).*
+
+![Biomarker trends](docs/screenshots/trends.png)
+*Trends per biomarker across reports, in consistent units, with the reference range shaded.*
+
+![Dashboard](docs/screenshots/dashboard.png)
+*Dashboard for one family member, showing how many values are outside the range in each report.*
+
+![Family profiles](docs/screenshots/family-profiles.png)
+*Family profiles: one account manages reports for several people.*
+
+![Dark mode](docs/screenshots/report-dark.png)
+*Dark mode.*
+
+<img src="docs/screenshots/mobile-report.png" alt="Mobile view" width="320">
+
+*The installable PWA on a 390×844 phone screen.*
 
 ## Local setup
 
