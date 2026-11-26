@@ -7,6 +7,7 @@ x-backend-env: &backend-env
   DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-dev-secret-key-change-me-in-production}
   DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
   DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+  DJANGO_ENV: ${DJANGO_ENV:-development}
   DJANGO_SECURE_SSL: ${DJANGO_SECURE_SSL:-false}
   FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
   FRONTEND_URL: ${FRONTEND_URL:-http://localhost:20500}
@@ -109,11 +110,11 @@ services:
     image: mediscan-frontend:local
     container_name: mediscan-frontend
     ports:
-      - "20500:80"
+      - "20500:8080"
     depends_on:
       backend: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
       interval: 10s
       timeout: 3s
       retries: 10
