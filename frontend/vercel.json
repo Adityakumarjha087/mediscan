@@ -4,10 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://mediscan-api-avo4.onrender.com/api/:path*" },
-    { "source": "/accounts/:path*", "destination": "https://mediscan-api-avo4.onrender.com/accounts/:path*" },
-    { "source": "/admin/:path*", "destination": "https://mediscan-api-avo4.onrender.com/admin/:path*" },
-    { "source": "/static/:path*", "destination": "https://mediscan-api-avo4.onrender.com/static/:path*" },
+    { "source": "/api/(.*)", "destination": "https://mediscan-api-avo4.onrender.com/api/$1" },
+    { "source": "/accounts/(.*)", "destination": "https://mediscan-api-avo4.onrender.com/accounts/$1" },
+    { "source": "/admin/(.*)", "destination": "https://mediscan-api-avo4.onrender.com/admin/$1" },
+    { "source": "/static/(.*)", "destination": "https://mediscan-api-avo4.onrender.com/static/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
