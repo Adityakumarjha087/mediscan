@@ -10,6 +10,18 @@ normalises names and units, flags each value as low / normal / high, and explain
 biomarkers over time for every member of a family, generates neutral "questions for your doctor", and lets
 you share an expiring read-only link with a clinician.
 
+## Live demo
+
+| | |
+|---|---|
+| **App** | [mediscan-five-steel.vercel.app](https://mediscan-five-steel.vercel.app) |
+| **API docs** | [mediscan-api-avo4.onrender.com/api/docs/](https://mediscan-api-avo4.onrender.com/api/docs/) |
+| **Health** | [mediscan-api-avo4.onrender.com/api/health/](https://mediscan-api-avo4.onrender.com/api/health/) |
+| **Demo login** | `demo@mediscan.dev` / `MediScan-Demo-2026!` |
+
+> Hosted on free tiers (Vercel + Render + Neon Postgres). The backend sleeps after 15 minutes idle, so the
+> first request can take about a minute — open the health link first. Demo limits: offline LLM; reports are processed inline (no Celery worker); email verification off.
+
 ## Features
 
 | # | Feature | Where |
