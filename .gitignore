@@ -30,3 +30,6 @@ frontend/blob-report/
 .DS_Store
 .idea/
 .vscode/
+
+# Vercel
+.vercel/

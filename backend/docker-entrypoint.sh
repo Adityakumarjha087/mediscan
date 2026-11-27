@@ -9,7 +9,7 @@ case "${1:-web}" in
       python manage.py shell -c "from apps.accounts.models import User; import sys; sys.exit(0 if User.objects.filter(email='demo@mediscan.dev').exists() else 1)" \
         || python manage.py seed_demo --languages en,hi,es
     fi
-    exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers "${WEB_CONCURRENCY:-3}" \
+    exec gunicorn config.wsgi:application --bind "0.0.0.0:${PORT:-8000}" --workers "${WEB_CONCURRENCY:-3}" \
       --timeout 120 --forwarded-allow-ips="*"
     ;;
   worker)
