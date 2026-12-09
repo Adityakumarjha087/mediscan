@@ -51,6 +51,9 @@ stale-job recovery for the Celery worker, installable PWA, dark/light mode.
 
 ## Architecture
 
+A detailed walkthrough of the architecture, request/data flow, data model, deployment and environment
+variables is in [WORKFLOW.md](WORKFLOW.md).
+
 ```mermaid
 flowchart LR
   subgraph Browser
