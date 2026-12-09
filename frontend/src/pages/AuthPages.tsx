@@ -100,9 +100,6 @@ export function LoginPage() {
           Create an account
         </Link>
       </p>
-      <p className="mt-2 rounded-lg bg-muted p-2 text-xs text-muted-foreground">
-        Demo: <code>demo@mediscan.dev</code> / <code>MediScan-Demo-2026!</code> (synthetic data)
-      </p>
     </AuthShell>
   );
 }
