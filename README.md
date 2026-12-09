@@ -1,5 +1,7 @@
 # MediScan — AI Medical Report Analyzer (Educational)
 
+**Live app: [mediscan-five-steel.vercel.app](https://mediscan-five-steel.vercel.app)** · [How it works (WORKFLOW.md)](WORKFLOW.md)
+
 > ⚠️ **Not medical advice.** MediScan is an educational tool. It never diagnoses and never suggests
 > medication or dosages. Reference ranges vary between laboratories — always discuss results with a
 > qualified healthcare professional. All bundled demo data is **synthetic**.
