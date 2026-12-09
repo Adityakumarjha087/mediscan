@@ -1,22 +1,21 @@
-import { Monitor, Moon, Sun } from "lucide-react";
-import { useTheme, type Theme } from "@/lib/theme";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "@/lib/theme";
 import { Button } from "./ui/button";
 
-const NEXT: Record<Theme, Theme> = { light: "dark", dark: "system", system: "light" };
-const LABEL: Record<Theme, string> = { light: "Light theme", dark: "Dark theme", system: "System theme" };
-
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+  const { resolved, setTheme } = useTheme();
+  const next = resolved === "dark" ? "light" : "dark";
+  const Icon = resolved === "dark" ? Sun : Moon;
   return (
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(NEXT[theme])}
-      aria-label={`${LABEL[theme]} (click to switch)`}
-      title={LABEL[theme]}
+      onClick={() => setTheme(next)}
+      aria-label={`Switch to ${next} theme`}
+      aria-pressed={resolved === "dark"}
+      title={`Switch to ${next} theme`}
     >
-      <Icon className="h-5 w-5" />
+      <Icon className="h-5 w-5" aria-hidden="true" />
     </Button>
   );
 }

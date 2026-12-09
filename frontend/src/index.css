@@ -19,32 +19,51 @@
 }
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Light: white + green */
+  --background: #ffffff;
+  --foreground: #052e16;
   --card: #ffffff;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --border: #e2e8f0;
-  --primary: #0f766e;
+  --muted: #f0fdf4;
+  --muted-foreground: #14532d;
+  --border: #bbf7d0;
+  /* #15803d keeps white button text and links above WCAG AA on white; #16a34a / #22c55e are used for accents */
+  --primary: #15803d;
   --primary-foreground: #ffffff;
-  --ring: #14b8a6;
+  --ring: #16a34a;
   --danger: #b91c1c;
   --warning: #b45309;
+  --surface-2: #dcfce7;
+  --glass: rgba(255, 255, 255, 0.72);
+  --shadow-card: 0 1px 2px rgba(5, 46, 22, 0.06), 0 4px 12px -2px rgba(22, 163, 74, 0.1),
+    0 18px 36px -12px rgba(22, 163, 74, 0.22);
+  --shadow-card-hover: 0 2px 4px rgba(5, 46, 22, 0.06), 0 10px 24px -4px rgba(22, 163, 74, 0.16),
+    0 32px 56px -16px rgba(22, 163, 74, 0.32);
+  --blob-1: rgba(34, 197, 94, 0.22);
+  --blob-2: rgba(22, 163, 74, 0.16);
+  --blob-3: rgba(187, 247, 208, 0.7);
   color-scheme: light;
 }
 
 .dark {
-  --background: #0b1220;
-  --foreground: #e2e8f0;
-  --card: #111a2e;
-  --muted: #1a2540;
-  --muted-foreground: #94a3b8;
-  --border: #23314f;
-  --primary: #2dd4bf;
-  --primary-foreground: #042f2e;
-  --ring: #5eead4;
+  /* Dark: true black with emerald / cyan / violet accents */
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --muted: #111111;
+  --muted-foreground: #a3a3a3;
+  --border: #262626;
+  --primary: #10b981;
+  --primary-foreground: #000000;
+  --ring: #22d3ee;
   --danger: #f87171;
   --warning: #fbbf24;
+  --surface-2: #111111;
+  --glass: rgba(10, 10, 10, 0.82);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 12px 32px -12px rgba(34, 211, 238, 0.25);
+  --blob-1: rgba(16, 185, 129, 0.1);
+  --blob-2: rgba(34, 211, 238, 0.08);
+  --blob-3: rgba(167, 139, 250, 0.08);
   color-scheme: dark;
 }
 
@@ -59,6 +78,58 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Slowly drifting soft glow behind the app (CSS only, sits under all content). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 38rem at 12% 18%, var(--blob-1), transparent 65%),
+    radial-gradient(32rem 32rem at 88% 12%, var(--blob-2), transparent 65%),
+    radial-gradient(44rem 44rem at 70% 92%, var(--blob-3), transparent 65%);
+  background-size: 140% 140%;
+  animation: mediscan-drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes mediscan-drift {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 60% 40%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+/* Glassy cards that lift (and in light mode tilt slightly) on hover. */
+.card-3d {
+  background: var(--glass);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.card-3d:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+:root:not(.dark) .card-3d:hover {
+  transform: perspective(1200px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-3px) translateZ(6px);
 }
 
 :focus-visible {
@@ -67,6 +138,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+  .card-3d:hover,
+  :root:not(.dark) .card-3d:hover {
+    transform: none;
+  }
   *,
   *::before,
   *::after {

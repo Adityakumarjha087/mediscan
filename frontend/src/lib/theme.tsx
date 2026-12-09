@@ -26,7 +26,16 @@ function readStored(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readStored);
-  const resolved: "light" | "dark" = theme === "system" ? (systemDark() ? "dark" : "light") : theme;
+  const [osDark, setOsDark] = useState(systemDark);
+  const resolved: "light" | "dark" = theme === "system" ? (osDark ? "dark" : "light") : theme;
+
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mq) return;
+    const onChange = (e: MediaQueryListEvent) => setOsDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", resolved === "dark");

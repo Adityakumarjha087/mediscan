@@ -18,8 +18,8 @@ export default defineConfig({
         short_name: "MediScan",
         description:
           "Understand your lab reports in plain language. Educational only — not medical advice.",
-        theme_color: "#0f766e",
-        background_color: "#0b1220",
+        theme_color: "#16a34a",
+        background_color: "#000000",
         display: "standalone",
         start_url: "/",
         icons: [

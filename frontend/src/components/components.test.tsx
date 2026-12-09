@@ -67,21 +67,20 @@ describe("ResultsTable", () => {
 });
 
 describe("ThemeToggle", () => {
-  it("cycles light → dark → system and updates the html class", async () => {
+  it("toggles light ↔ dark, persists the choice and updates the html class", async () => {
     localStorage.setItem("mediscan-theme", "light");
     render(
       <ThemeProvider>
         <ThemeToggle />
       </ThemeProvider>,
     );
-    const button = screen.getByRole("button", { name: /light theme/i });
     expect(document.documentElement).not.toHaveClass("dark");
-    await userEvent.click(button);
+    await userEvent.click(screen.getByRole("button", { name: /switch to dark theme/i }));
     expect(document.documentElement).toHaveClass("dark");
     expect(localStorage.getItem("mediscan-theme")).toBe("dark");
-    await userEvent.click(screen.getByRole("button", { name: /dark theme/i }));
-    expect(localStorage.getItem("mediscan-theme")).toBeNull();
-    expect(screen.getByRole("button", { name: /system theme/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
+    expect(document.documentElement).not.toHaveClass("dark");
+    expect(localStorage.getItem("mediscan-theme")).toBe("light");
   });
 });
 
