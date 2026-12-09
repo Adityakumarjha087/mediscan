@@ -41,7 +41,7 @@ export function Layout() {
       <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
           <Logo />
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
@@ -67,7 +67,7 @@ export function Layout() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="lg:hidden"
               aria-label="Open menu"
               aria-expanded={open}
               onClick={() => setOpen((o) => !o)}
@@ -77,7 +77,7 @@ export function Layout() {
           </div>
         </div>
         {open && (
-          <nav aria-label="Mobile" className="border-t border-border px-4 py-2 md:hidden">
+          <nav aria-label="Mobile" className="border-t border-border px-4 py-2 lg:hidden">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
