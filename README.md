@@ -108,10 +108,21 @@ sequenceDiagram
 
 ## Screenshots
 
-All screenshots use the bundled synthetic demo data; regenerate them with `node scripts/screenshots.mjs`.
+Screenshots were taken from the live deployment and use only the synthetic demo data; `node scripts/screenshots.mjs`
+regenerates the original set against a local compose stack.
+
+![Dashboard, light theme](docs/screenshots/dashboard.png)
+*Dashboard for one family member (light theme), showing how many values are outside the range in each report.*
+
+![Dashboard, dark theme](docs/screenshots/dashboard-dark.png)
+*The same dashboard in the dark theme. The sun/moon button in the header switches themes; the choice is saved and
+defaults to the operating-system setting.*
 
 ![Report results](docs/screenshots/report-results.png)
 *Report view: every test is flagged low/normal/high and explained in plain language with cited sources.*
+
+![Report results, dark theme](docs/screenshots/report-dark.png)
+*Report view in the dark theme.*
 
 ![Questions for your doctor](docs/screenshots/doctor-questions.png)
 *Neutral "questions for your doctor", generated from the results outside the reference range.*
@@ -122,14 +133,11 @@ All screenshots use the bundled synthetic demo data; regenerate them with `node 
 ![Biomarker trends](docs/screenshots/trends.png)
 *Trends per biomarker across reports, in consistent units, with the reference range shaded.*
 
-![Dashboard](docs/screenshots/dashboard.png)
-*Dashboard for one family member, showing how many values are outside the range in each report.*
-
 ![Family profiles](docs/screenshots/family-profiles.png)
 *Family profiles: one account manages reports for several people.*
 
-![Dark mode](docs/screenshots/report-dark.png)
-*Dark mode.*
+![Sign-in page](docs/screenshots/login.png)
+*Sign-in page.*
 
 <img src="docs/screenshots/mobile-report.png" alt="Mobile view" width="320">
 
